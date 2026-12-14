@@ -490,7 +490,9 @@ services:
       - ALL
     environment:
       BEARER_TOKEN: bearer-token-secret
+      AI_STRATEGY: telekomai
       TELEKOMAI_API_KEY: telekom-api-key-secret
+      TELEKOMAI_BASE_URL: https://llm-server.example.com/v2
       FRONTEND_URLS: https://tfm.example.com
     ports:
       - 8080:80
@@ -529,9 +531,16 @@ AI-Service:
 
 | Umgebungsvariable          | Erforderlich | Kommentar/Beschreibung                                                     |  Beispiel                               |
 |----------------------------|--------------|----------------------------------------------------------------------------|-----------------------------------------|
-| BEARER_TOKEN               |       Ja     | Das Secret sollte aus einer zufällig generierten, 128 Zeichen langen alphanumerischen Zeichenkette mit Groß- und Kleinschreibung bestehen |  https://clinicalsite.example.com        |
-| TELEKOMAI_API_KEY          |       Ja     | API Key für den Telekom AI Provider                                               |                                    |
+| BEARER_TOKEN               |       Ja     | Das Secret sollte aus einer zufällig generierten, 128 Zeichen langen alphanumerischen Zeichenkette mit Groß- und Kleinschreibung bestehen |  `bearer-token-secret` (Platzhalter, 128 Zeichen erforderlich) |
+| AI_STRATEGY                |       Ja     | Der KI-Provider (Strategie). Erlaubt ist `telekomai` (Telekom AI). Ohne diese Variable startet der AI-Service nicht | `telekomai` |
+| TELEKOMAI_API_KEY          |       Ja     | API Key für den Telekom AI Provider                    |                                    |
+| TELEKOMAI_BASE_URL         |       Ja     | Basis-URL von Telekom AI inklusive API-Version, ohne Query und ohne Fragment.| https://llm-server.example.com/v2 |
 | FRONTEND_URLS              |       Ja     | Frontend URL des TrialFinance Service. URLs können entweder als reguläre Ausdrücke (RegEx) oder in normaler, expliziter Schreibweise definiert werden. Mehrere Einträge sind durch Leerzeichen zu trennen       | https://tfm.example.com /^https://[a-z0-9.-]+.example.com$$/  |
+
+
+## Health-Check
+
+`GET /health` antwortet mit `200 {"status":"ok"}`, solange der Provider antwortet, andernfalls mit `503` und dem Status `down`.
 
 ## Anbindung des AI-Service an den TrialFinance Manager
 
@@ -580,6 +589,8 @@ docker logs Container-ID
 ```
 
 # Upgrade Notes
+* AI-Service, seit Image-Tag `20261217-26-9e1b4dd`: Die Umgebungsvariablen `AI_STRATEGY` und `TELEKOMAI_BASE_URL` sind erforderlich. Ausgehendes HTTPS zum neuen Telekom-AI-Endpunkt muss erlaubt sein.
+
 * Seit v3039: ENV "LICENCE_SECRET" Support eingestellt
 
 * Seit v2794: ENV "LICENCE_SECRET" entfällt. Wird noch supported, sollte allerdings durch das neue Verschlüsselungsverfahren ersetzt werden. Hierfür muss die Datei "public.pem" über den Volume Abschnitt gesetzt werden
